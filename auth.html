@@ -1,1 +1,32 @@
-{% extends "base.html" %}{% block title %}{{ 'Create account' if mode=='register' else 'Sign in' }} — ZedStacks{% endblock %}{% block content %}<section class="auth"><div><span class="eyebrow">YOUR BUSINESS WORKSPACE</span><h1>{{ 'Create your account' if mode=='register' else 'Welcome back' }}</h1><p class="muted">{{ 'Start organising your business with ZedStacks.' if mode=='register' else 'Sign in to continue to your business dashboard.' }}</p><form method="post" class="form">{{ form.hidden_tag() }}{% for field in form if field.name not in ['csrf_token','submit'] %}<label>{{ field.label }}{{ field(class_='input',placeholder=field.label.text) }}{% for error in field.errors %}<small class="error">{{ error }}</small>{% endfor %}</label>{% endfor %}{{ form.submit(class_='btn full') }}</form><p class="muted">{% if mode=='register' %}Already registered? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New to ZedStacks? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p></div></section>{% endblock %}
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode=='register' else 'Sign in' }} — ZedStacks{% endblock %}
+{% block content %}
+<section class="auth"><div>
+  <span class="eyebrow">YOUR ZEDSTACKS ACCOUNT</span>
+  <h1>{{ 'Join ZedStacks' if mode=='register' else 'Welcome back' }}</h1>
+  <p class="muted">{{ 'First, tell us how you want to use ZedStacks.' if mode=='register' else 'Choose whether you are signing in as a buyer, seller or advertiser.' }}</p>
+  <form method="post" class="form">
+    {{ form.hidden_tag() }}
+    {% if mode == 'register' %}
+      <label>{{ form.role.label }}{{ form.role(class_='input', id='account-role') }}</label>
+      <label>{{ form.owner_name.label }}{{ form.owner_name(class_='input', placeholder='Your name') }}{% for error in form.owner_name.errors %}<small class="error">{{ error }}</small>{% endfor %}</label>
+      <label id="business-name-field">{{ form.business_name.label }}{{ form.business_name(class_='input', placeholder='Your business name') }}{% for error in form.business_name.errors %}<small class="error">{{ error }}</small>{% endfor %}</label>
+      <div id="seller-contact-fields"><label>{{ form.public_phone.label }}{{ form.public_phone(class_='input', placeholder='+260...') }}<small class="muted">Customers will see this number on your product listings.</small></label><label>{{ form.whatsapp_number.label }}{{ form.whatsapp_number(class_='input', placeholder='+260...') }}</label><label>{{ form.business_location.label }}{{ form.business_location(class_='input', placeholder='e.g. Samfya, Luapula') }}</label></div>
+      <label>{{ form.email.label }}{{ form.email(class_='input', placeholder='Email address') }}{% for error in form.email.errors %}<small class="error">{{ error }}</small>{% endfor %}</label>
+      <label>{{ form.password.label }}{{ form.password(class_='input', placeholder='At least 10 characters') }}{% for error in form.password.errors %}<small class="error">{{ error }}</small>{% endfor %}</label>
+      <label>{{ form.confirm.label }}{{ form.confirm(class_='input', placeholder='Repeat your password') }}{% for error in form.confirm.errors %}<small class="error">{{ error }}</small>{% endfor %}</label>
+    {% else %}
+      <label>{{ form.role.label }}{{ form.role(class_='input') }}</label>
+      <label>{{ form.email.label }}{{ form.email(class_='input', placeholder='Email address') }}</label>
+      <label>{{ form.password.label }}{{ form.password(class_='input', placeholder='Your password') }}</label>
+    {% endif %}
+    {{ form.submit(class_='btn full') }}
+  </form>
+  <p class="muted">{% if mode=='register' %}Already have an account? <a href="{{ url_for('login') }}">Sign in</a>{% else %}New to ZedStacks? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}</p>
+</div></section>
+{% if mode == 'register' %}
+<script>
+(function(){const role=document.getElementById('account-role');const field=document.getElementById('business-name-field');const contact=document.getElementById('seller-contact-fields');function update(){field.style.display=['seller','advertiser'].includes(role.value)?'grid':'none';contact.style.display=['seller','advertiser'].includes(role.value)?'grid':'none';}role.addEventListener('change',update);update();})();
+</script>
+{% endif %}
+{% endblock %}

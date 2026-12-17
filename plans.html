@@ -1,1 +1,23 @@
-{% extends "base.html" %}{% block title %}Plans — ZedStacks{% endblock %}{% block content %}<div class="pagehead"><div><span class="eyebrow">SIMPLE PRICING</span><h1>Choose your plan</h1><p class="muted">Proposed launch prices in Zambian Kwacha.</p></div></div><div class="plans">{% for key,p in PLANS.items() %}<article class="plan {% if key=='business' %}featured{% endif %}"><span class="eyebrow">{{ p.name|upper }}</span><div class="price">K{{ p.price }}<small>/month</small></div><ul>{% for f in p.features %}<li>{{ f }}</li>{% endfor %}</ul>{% if current_user.is_authenticated %}<a class="btn full" href="{{ url_for('choose_plan',plan=key) }}">{{ 'Current plan' if current_user.plan==key else 'Select plan' }}</a>{% else %}<a class="btn full" href="{{ url_for('register') }}">Get started</a>{% endif %}</article>{% endfor %}</div><p class="muted smallprint">Payment processing is not yet connected. Selecting a paid plan will not charge you or activate paid access.</p>{% endblock %}
+{% extends "base.html" %}{% block title %}Plans — ZedStacks{% endblock %}{% block content %}
+<div class="pagehead"><div><span class="eyebrow">SELLER SUBSCRIPTIONS</span><h1>Choose your plan</h1><p class="muted">Buyers can browse for free. Sellers need an active paid subscription before adding products. Each subscription runs for 30 days after administrator activation.</p></div></div>
+<div class="plans">{% for key,p in PLANS.items() %}<article class="plan {% if key=='business' %}featured{% endif %}"><span class="eyebrow">{{ p.name|upper }}</span><div class="price">K{{ p.price }}<small>/30 days</small></div><p class="muted">{% if p.product_limit is none %}Unlimited products{% else %}Up to {{ p.product_limit }} products{% endif %} · Up to {{ p.picture_limit }} pictures per product</p><ul>{% for f in p.features %}<li>{{ f }}</li>{% endfor %}</ul>{% if current_user.is_authenticated and current_user.role != 'buyer' %}<a class="btn full" href="{{ url_for('choose_plan',plan=key) }}">{{ 'Selected — awaiting payment and activation' if current_user.plan==key and not current_user.subscription_active else ('Current plan' if current_user.plan==key else 'Select plan') }}</a>{% elif not current_user.is_authenticated %}<a class="btn full" href="{{ url_for('register') }}">Get started</a>{% endif %}</article>{% endfor %}</div>
+<section class="panel" style="margin-top:1.25rem">
+  <span class="eyebrow">OPTIONAL SELLER ADD-ON</span>
+  <h2>Customer Information Access — K30 / 30 days</h2>
+  <p class="muted">This is charged in addition to your Starter, Business or Enterprise subscription. It unlocks the Customers section, where you can save and view customer names, phone numbers and email addresses. Without this add-on, customer information stays locked.</p>
+  {% if current_user.is_authenticated and current_user.role != 'buyer' %}
+    {% if current_user.customer_addon_active and current_user.customer_addon_expires_at and current_user.customer_addon_expires_at > now_utc %}
+      <p><strong>Customer access:</strong> Active until {{ current_user.customer_addon_expires_at.strftime('%Y-%m-%d') }}.</p>
+      <a class="btn" href="{{ url_for('customers_page') }}">Open Customers</a>
+    {% elif current_user.customer_addon_requested %}
+      <p><strong>Customer access:</strong> Awaiting payment verification and administrator activation.</p>
+    {% elif current_user.subscription_active %}
+      <form method="post" action="{{ url_for('request_customer_access') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">Request customer access — K30</button></form>
+    {% else %}
+      <p class="muted">Activate your main seller subscription first. You can then request this add-on.</p>
+    {% endif %}
+  {% else %}
+    <p class="muted">Available to sellers with an active subscription.</p>
+  {% endif %}
+</section>
+<p class="muted smallprint">After selecting a plan, submit your MTN MoMo or Airtel Money transaction reference. The administrator verifies payment before activation. Product limits and picture limits are enforced by the app.</p>{% endblock %}

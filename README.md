@@ -1,49 +1,25 @@
-# ZedStacks — Business Management + Marketplace MVP
+# ZedStacks — Full MVP starter
 
-A Flask application for Zambian small businesses. It includes a business-management workspace and a shared public marketplace with individual seller-owned listings and orders.
+A multi-account business management MVP for Zambian small businesses, built with Flask and SQLite by default.
 
-## Included features
-
-### Business management
+## Included
 - Business registration and sign-in with hashed passwords
-- Separate sales, expenses, inventory and customer records per account
-- Low-stock thresholds, reports and CSV export
-- Optional AI assistant integration (requires your own API key)
-
-### Marketplace
-- Public marketplace for customers to browse seller products
-- Seller workspace to publish/hide products
-- Shared stock: marketplace orders reduce the same product quantity used by Management inventory
-- Customer order form with name, phone, optional email, delivery location and instructions
-- Required customer consent before order details are shared with the seller
-- Order-number and phone verification for customer correction/cancellation requests, routed to the seller
-- Seller order list restricted to that seller's own orders
-- Starter sellers see order summaries but not customer contact/delivery details
-- Business and Enterprise sellers with active subscription status can view buyer details
-- Sensitive-detail access is logged when a qualifying seller opens their orders list
-
-### Admin
-- Admin dashboard gated by `ADMIN_EMAIL`
-- Change plan names, monthly ZMW prices and feature descriptions
-- Suspend/reactivate account subscription access
-- Admin changes to prices affect the displayed prices; payment collection is not integrated
-
-## Default plans
-
-- Starter: K30/month
-- Business: K60/month
-- Enterprise: K100/month
-
-The admin dashboard can change these prices and features. Business and Enterprise are treated as the premium tiers for viewing buyer contact and delivery details.
+- Separate business data by account
+- Sales and expense records in ZMW
+- Inventory with low-stock thresholds
+- Customer directory (Business plan gate)
+- Reports and CSV export
+- Business assistant with a local summary mode and optional OpenAI API integration
+- Proposed plans: Starter K60, Business K90, Enterprise K150
+- Owner/admin overview gated by `ADMIN_EMAIL`
 
 ## Run locally
-
 Requires Python 3.10+.
 
 ```bash
 python -m venv .venv
 # Windows:
-.venv\\Scripts\\activate
+.venv\Scripts\activate
 # macOS/Linux:
 source .venv/bin/activate
 
@@ -51,7 +27,7 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Set a long random `SECRET_KEY` and your admin email in `.env`, then run:
+Edit `.env` and set a long random `SECRET_KEY`, then run:
 
 ```bash
 python app.py
@@ -59,39 +35,65 @@ python app.py
 
 Open http://127.0.0.1:5000
 
+## Important before public launch
+This is an MVP codebase, not a fully audited production service.
+1. Set a strong `SECRET_KEY`; never deploy with the example/default value.
+2. Use PostgreSQL (set `DATABASE_URL`) for hosted multi-user production.
+3. Set `COOKIE_SECURE=1` behind HTTPS.
+4. Add email verification, password reset, backups, monitoring, rate limiting and a privacy policy.
+5. Payment processing is NOT integrated. The plan buttons do not charge users or activate paid plans. Connect a supported payment provider and verify signed payment webhooks server-side before enabling paid access.
+6. The optional AI integration requires your own `OPENAI_API_KEY`; without it, the assistant provides a local business summary, not generative AI.
+7. Multiple staff accounts, automated workflows, accounting/tax filing, invoicing, mobile money collection and offline sync are not implemented yet.
+8. Have a qualified developer/security reviewer test the app before handling real customer or financial data.
+
+## Subscription configuration
+Prices are configured in `app.py`:
+- Starter: K60/month
+- Business: K90/month
+- Enterprise: K150/month
+
 ## Admin access
+Set `ADMIN_EMAIL` to the exact email address of your account in `.env`. Sign in with that account and visit `/admin`.
 
-Set `ADMIN_EMAIL` to the exact email address of the administrator account in `.env`. Sign in using that account and visit `/admin`.
+## Database
+SQLite is created automatically for local testing. Keep backups of `zedstacks.db`. For production, use managed PostgreSQL and a proper migration workflow.
 
-## Important limitations before launch
 
-1. **Payments are not integrated.** Marketplace orders are order requests only. No card or mobile-money payment is taken, and no automatic seller payout occurs. Sellers must arrange payment and fulfilment separately.
-2. **Subscription billing is not integrated.** Selecting a paid plan does not charge a customer or automatically activate a paid plan. Admin can manually suspend/reactivate subscription access. Connect a payment provider and verify signed server-side payment webhooks before using paid access commercially.
-3. Customer order data is sensitive. This MVP includes consent, seller ownership checks, plan-based masking and an access log, but it has not undergone an independent privacy/security audit. Add a published privacy policy, customer data correction/deletion workflow, retention rules and secure operational procedures before public launch.
-4. Product images use optional image URLs. There is no managed image upload/storage service yet.
-5. Order placement reduces stock immediately. Customer cancellation requests are sent to the seller for manual handling; automatic cancellation, refunds and stock restoration are not implemented.
-6. Set a strong `SECRET_KEY`; never deploy with the example/default value.
-7. Use managed PostgreSQL for hosted production and a proper migration workflow. The app includes a small additive migration for the earlier SQLite MVP schema.
-8. Set `COOKIE_SECURE=1` behind HTTPS.
-9. Add email verification, password reset, backups, monitoring, rate limiting, error reporting and a security review.
-10. Optional live AI requires your own `OPENAI_API_KEY`; without it, the assistant provides a local business summary, not generative AI.
-11. Multi-staff accounts, automatic fulfilment/shipping, online payments, invoices, mobile-money collection and offline sync are not implemented.
+Product pictures: sellers can upload up to five JPG, PNG, WEBP or GIF images when adding a product, and remove pictures from the inventory list. Uploaded images are stored in `static/uploads/products`. Ensure this directory is writable and persistent on your hosting provider.
 
-## Environment variables
+## Public marketplace
+- Public `/market` page for browsing in-stock seller products without signing in.
+- Search products, descriptions and business names; filter by product category.
+- Product detail pages show available photos, price, stock, description and seller business details.
+- Customers can contact sellers using an email enquiry link. ZedStacks does not process customer payments or orders yet.
+- Sellers can add a product description and category alongside up to five product photos.
+- Existing SQLite databases are given the new product description/category columns automatically at startup.
 
-- `SECRET_KEY`: required strong random Flask secret
-- `DATABASE_URL`: database URL (SQLite default for local testing)
-- `ADMIN_EMAIL`: email address allowed into `/admin`
-- `COOKIE_SECURE`: set to `1` when served over HTTPS
-- `OPENAI_API_KEY`: optional key for the live assistant
-- `OPENAI_MODEL`: optional model name (defaults in code)
 
-## Deployment
+## Seller subscription plan limits
 
-Use a Python-capable host such as Render or another managed hosting provider. Configure environment variables, attach a persistent PostgreSQL database, and use the `gunicorn` start command:
+- Starter: K60 per 30 days; maximum 20 products and 3 pictures per product. Includes sales/expense recording, basic inventory and basic reports.
+- Business: K90 per 30 days; maximum 100 products and 5 pictures per product. Adds customer management, business assistant, daily/weekly/monthly report summaries and higher marketplace placement.
+- Enterprise: K150 per 30 days; unlimited products and 10 pictures per product. Adds detailed CSV export and highest marketplace placement. Multiple staff accounts are marked coming soon and are not enabled.
+- Buyers can register and browse without a subscription.
+- Seller subscriptions are activated manually by an administrator after payment verification. Activation lasts 30 days. The app does not yet process online payments.
+- Product count and picture limits are enforced by the application. Expired/inactive sellers cannot add products and their listings are hidden from the public marketplace.
 
-```bash
-gunicorn app:app
-```
 
-Do not publish the app with the development secret or debug mode enabled.
+## Customer Information Access add-on
+Sellers must have an active base subscription and pay an additional K30 per 30 days for access to the Customers directory. Requesting the add-on does not activate it. The platform administrator must verify the separate K30 payment and activate it in the Admin dashboard. The Customers route checks both the main subscription and add-on status on every request. Deactivating or expiring the main subscription also locks the customer add-on. Online payment processing is not connected; activation is manual.
+
+
+## Seller public contact details
+- Seller registration collects a public business phone number (required), with optional WhatsApp number and business location.
+- Sellers can update these details from the Seller contact details page after signing in.
+- Product pages show seller email, phone, WhatsApp link, business location and preferred contact hours when supplied.
+- These are public business contact details, separate from the paid customer-information add-on. Sellers should only publish business contact details they consent to share.
+- Existing databases receive the new seller profile columns automatically at startup.
+
+
+## Sale records and buyer identity
+- Every seller can record the product purchased, quantity, total paid, payment method, and automatically captured transaction date/time.
+- Buyer name, phone and email fields are collected and saved only when the seller's separate K30 customer-information add-on is active.
+- Buyer identity columns are shown in the seller's sales records only while that add-on is active; otherwise only purchase details and transaction time are shown.
+- This MVP records sales entered by the seller. It does not yet automatically create sale records from an online checkout or verify buyer payments.

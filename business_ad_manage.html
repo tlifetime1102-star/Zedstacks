@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block content %}<h1>Promote your business</h1><p>You can advertise services without selling products.</p><form method="post" enctype="multipart/form-data" class="form">
+<label>Business name<input class="input" name="business_name" required value="{{ ad.business_name if ad else current_user.business_name }}"></label>
+<label>Category<input class="input" name="category" required placeholder="Salon, transport, repairs... " value="{{ ad.category if ad else '' }}"></label>
+<label>Services description<textarea class="input" name="description" required>{{ ad.description if ad else '' }}</textarea></label>
+<label>Public phone<input class="input" name="phone" required value="{{ ad.phone if ad else current_user.public_phone }}"></label>
+<label>WhatsApp<input class="input" name="whatsapp" value="{{ ad.whatsapp if ad else current_user.whatsapp_number }}"></label>
+<label>Location<input class="input" name="location" value="{{ ad.location if ad else current_user.business_location }}"></label>
+<label>Website / social link<input class="input" name="website" value="{{ ad.website if ad else '' }}"></label>
+<label>Logo or business photo<input class="input" type="file" name="business_image" accept=".jpg,.jpeg,.png,.webp,.gif"></label>
+<label>Package<select class="input" name="package">{% for key,p in packages.items() %}<option value="{{ key }}" {% if ad and ad.package==key %}selected{% endif %}>{{ p.name }} — K{{ prices[key] }}/month</option>{% endfor %}</select></label>
+<button class="btn">Save listing / request activation</button></form>
+{% if ad %}<p>Status: {{ 'Active' if ad.active and (not ad.expires_at or ad.expires_at > now_utc) else 'Awaiting activation' }}</p>{% endif %}
+<p class="muted">After saving your listing, submit your MTN MoMo or Airtel Money transaction reference. Listings activate for 30 days after administrator verification.</p><h2>Advertising packages</h2>{% for key,p in packages.items() %}<p><b>{{ p.name }} — K{{ prices[key] }}/month</b></p>{% endfor %}{% endblock %}
