@@ -10,7 +10,7 @@ A multi-account business management MVP for Zambian small businesses, built with
 - Customer directory (Business plan gate)
 - Reports and CSV export
 - Business assistant with a local summary mode and optional OpenAI API integration
-- Proposed plans: Starter K60, Business K90, Enterprise K150
+- Seller plans initially set to Starter K60, Business K90, Enterprise K150; administrator can update prices in the admin dashboard
 - Owner/admin overview gated by `ADMIN_EMAIL`
 
 ## Run locally
@@ -97,3 +97,10 @@ Sellers must have an active base subscription and pay an additional K30 per 30 d
 - Buyer name, phone and email fields are collected and saved only when the seller's separate K30 customer-information add-on is active.
 - Buyer identity columns are shown in the seller's sales records only while that add-on is active; otherwise only purchase details and transaction time are shown.
 - This MVP records sales entered by the seller. It does not yet automatically create sale records from an online checkout or verify buyer payments.
+
+
+## Administrator price controls
+The administrator dashboard includes editable seller subscription prices for Starter, Business and Enterprise. Updated prices are saved in the database and used for new payment submissions. Existing approved subscriptions keep their original activation dates. Advertising package prices remain separately configurable.
+
+## Web server
+For a hosted deployment, use the included `Procfile` command (`gunicorn app:app --bind 0.0.0.0:$PORT`) and configure `SECRET_KEY`, `ADMIN_EMAIL`, `DATABASE_URL`, and `COOKIE_SECURE=1` in the hosting environment. Use managed PostgreSQL and persistent object storage for uploaded images before a public production launch.

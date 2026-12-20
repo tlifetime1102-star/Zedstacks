@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Buyer interests — ZedStacks{% endblock %}{% block content %}
+<div class="pagehead"><div><span class="eyebrow">SELLER WORKSPACE</span><h1>Buyer restock interests</h1><p class="muted">People who asked to hear when an out-of-stock product becomes available.</p></div><a class="btn secondary" href="{{ url_for('dashboard') }}">Back to dashboard</a></div>
+<section class="panel">
+{% if interests %}{% for item in interests %}
+<div class="listrow"><span><strong>{{ item.product.name }}</strong><small>{{ item.status }} · Requested {{ zambia_datetime(item.created_at) }}</small>{% if customer_access %}<small>{{ item.buyer_name }} · {{ item.buyer_phone }}</small>{% else %}<small>Buyer contact details are protected. Activate the K30 customer information add-on to view them.</small>{% endif %}</span><span>{% if item.product.quantity > 0 %}<b class="success">Back in stock</b>{% else %}<b class="warning">Out of stock</b>{% endif %}{% if customer_access %}<a href="https://wa.me/{{ item.buyer_phone|replace('+','')|replace(' ','')|replace('-','') }}?text={{ ('Hello ' ~ item.buyer_name ~ ', ' ~ item.product.name ~ ' is now available on ZedStacks.')|urlencode }}" target="_blank" rel="noopener">WhatsApp buyer</a>{% endif %}</span></div>
+{% endfor %}{% else %}<p class="muted">No buyers have registered interest in your products yet.</p>{% endif %}
+{% if not customer_access and interests %}<p class="muted">Unlock buyer contact details with the K30 customer information add-on.</p><a class="btn" href="{{ url_for('plans') }}">View customer information add-on</a>{% endif %}
+</section>{% endblock %}

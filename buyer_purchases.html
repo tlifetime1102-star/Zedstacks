@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My Purchases — ZedStacks{% endblock %}
+{% block content %}
+<div class="pagehead"><div><span class="eyebrow">YOUR BUYER ACCOUNT</span><h1>My Purchases</h1><p class="muted">Your saved purchase enquiries, including product, seller, quantity and date/time.</p></div><a class="btn" href="{{ url_for('marketplace') }}">Continue shopping</a></div>
+{% if purchases %}
+<div class="purchase-list">
+{% for p in purchases %}
+<article class="purchase-card">
+<div><span class="category-tag">Purchase enquiry</span><h2>{{ p.product_name }}</h2><p class="muted">Seller: {{ p.seller.business_name if p.seller else 'ZedStacks seller' }}</p><p class="muted">Recorded: {{ zambia_datetime(p.created_at) }}</p></div>
+<div class="purchase-meta"><strong>K{{ '%.2f'|format(p.unit_price) }}</strong><span>Quantity: {{ p.quantity }}</span><span>Total: K{{ '%.2f'|format(p.unit_price * p.quantity) }}</span><span class="status-pill">{{ p.status }}</span></div>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<section class="panel empty-market"><h2>No purchases yet</h2><p class="muted">When you send a purchase enquiry, it will appear here with its date and time.</p><a class="btn" href="{{ url_for('marketplace') }}">Browse products</a></section>
+{% endif %}
+<p class="muted spaced">ZedStacks records your enquiry. Payment and final order confirmation are arranged directly with the seller.</p>
+{% endblock %}

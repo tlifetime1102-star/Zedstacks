@@ -5,7 +5,7 @@ from functools import wraps
 from flask import Flask, render_template, redirect, url_for, request, flash, Response, abort
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
-from flask_wtf import FlaskForm
+from flask_wtf import FlaskForm, CSRFProtect
 from wtforms import StringField, PasswordField, SubmitField, DecimalField, IntegerField, SelectField, DateField
 from wtforms.validators import DataRequired, Email, Length, EqualTo, NumberRange, Optional
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -25,6 +25,7 @@ app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = os.getenv("COOKIE_SECURE", "0") == "1"
 db = SQLAlchemy(app)
+csrf = CSRFProtect(app)
 login_manager = LoginManager(app)
 login_manager.login_view = "login"
 login_manager.login_message = "Please sign in to continue."
@@ -75,6 +76,33 @@ class Sale(db.Model):
     buyer_email = db.Column(db.String(180), default="")
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+class BuyerPurchase(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    buyer_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    seller_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    product_id = db.Column(db.Integer, db.ForeignKey("product.id"), nullable=False, index=True)
+    product_name = db.Column(db.String(180), nullable=False)
+    unit_price = db.Column(db.Numeric(12,2), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False, default=1)
+    buyer_name = db.Column(db.String(140), nullable=False)
+    buyer_phone = db.Column(db.String(40), nullable=False)
+    buyer_location = db.Column(db.String(180), nullable=False)
+    status = db.Column(db.String(30), nullable=False, default="Enquiry sent")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+
+class ProductInterest(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    buyer_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    seller_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
+    product_id = db.Column(db.Integer, db.ForeignKey("product.id"), nullable=False, index=True)
+    buyer_name = db.Column(db.String(140), nullable=False)
+    buyer_phone = db.Column(db.String(40), nullable=False)
+    status = db.Column(db.String(30), nullable=False, default="Waiting for restock")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    buyer = db.relationship("User", foreign_keys=[buyer_id])
+    seller = db.relationship("User", foreign_keys=[seller_id])
+    product = db.relationship("Product")
+
 class Expense(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
@@ -84,12 +112,20 @@ class Expense(db.Model):
     spent_on = db.Column(db.Date, default=date.today)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+class MarketplaceCategory(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(80), unique=True, nullable=False)
+    subcategories = db.Column(db.Text, default="")
+    active = db.Column(db.Boolean, default=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
 class Product(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False, index=True)
     name = db.Column(db.String(140), nullable=False)
     description = db.Column(db.Text, default="")
     category = db.Column(db.String(80), default="General")
+    subcategory = db.Column(db.String(80), default="")
     selling_price = db.Column(db.Numeric(12,2), nullable=False)
     quantity = db.Column(db.Integer, default=0)
     low_stock_at = db.Column(db.Integer, default=5)
@@ -153,6 +189,18 @@ AD_PACKAGES = {
     "premium": {"name": "Premium", "price": 100},
 }
 
+def get_plan_prices():
+    """Return current seller plan prices, including administrator overrides."""
+    prices = {key: int(plan["price"]) for key, plan in PLANS.items()}
+    for setting in PlatformSetting.query.filter(PlatformSetting.key.in_([f"plan_{key}" for key in PLANS])).all():
+        key = setting.key.removeprefix("plan_")
+        if key in prices:
+            try:
+                prices[key] = max(0, int(setting.value))
+            except (TypeError, ValueError):
+                pass
+    return prices
+
 class RegisterForm(FlaskForm):
     owner_name = StringField("Your name", validators=[DataRequired(), Length(max=120)])
     business_name = StringField("Business name (for sellers)", validators=[Optional(), Length(max=120)])
@@ -202,7 +250,8 @@ class ExpenseForm(FlaskForm):
 class ProductForm(FlaskForm):
     name = StringField("Product name", validators=[DataRequired(), Length(max=140)])
     description = StringField("Description", validators=[Optional(), Length(max=500)])
-    category = SelectField("Category", choices=[("General","General"),("Clothing","Clothing"),("Electronics","Electronics"),("Food & groceries","Food & groceries"),("Home & furniture","Home & furniture"),("Beauty & health","Beauty & health"),("Other","Other")])
+    category = SelectField("Category", choices=[], validators=[DataRequired()])
+    subcategory = StringField("Subcategory (optional)", validators=[Optional(), Length(max=80)])
     selling_price = DecimalField("Selling price (ZMW)", validators=[DataRequired(), NumberRange(min=0)], places=2)
     quantity = IntegerField("Quantity in stock", validators=[DataRequired(), NumberRange(min=0)])
     low_stock_at = IntegerField("Low-stock alert threshold", default=5, validators=[DataRequired(), NumberRange(min=0)])
@@ -282,7 +331,9 @@ def zambia_datetime(value):
 
 @app.context_processor
 def inject_globals():
-    return {"PLANS": PLANS, "current_year": datetime.now().year, "now_utc": datetime.utcnow(), "zambia_datetime": zambia_datetime}
+    prices = get_plan_prices()
+    display_plans = {key: {**plan, "price": prices[key]} for key, plan in PLANS.items()}
+    return {"PLANS": display_plans, "current_year": datetime.now().year, "now_utc": datetime.utcnow(), "zambia_datetime": zambia_datetime}
 
 @app.route("/")
 def home():
@@ -311,7 +362,7 @@ def seller_profile():
 def marketplace():
     term = request.args.get("q", "").strip()
     category = request.args.get("category", "").strip()
-    query = Product.query.join(User).filter(Product.quantity > 0)
+    query = Product.query.join(User)
     if term:
         like = f"%{term}%"
         query = query.filter(db.or_(Product.name.ilike(like), Product.description.ilike(like), User.business_name.ilike(like)))
@@ -321,14 +372,84 @@ def marketplace():
     priority = db.case((User.plan == "enterprise", 3), (User.plan == "business", 2), else_=1)
     query = query.filter(User.subscription_active.is_(True), db.or_(User.subscription_expires_at.is_(None), User.subscription_expires_at > datetime.utcnow()))
     products = query.order_by(priority.desc(), Product.id.desc()).all()
-    categories = [row[0] for row in db.session.query(Product.category).join(User).filter(Product.quantity > 0).distinct().order_by(Product.category).all() if row[0]]
-    return render_template("marketplace.html", products=products, categories=categories, term=term, selected_category=category)
+    categories = MarketplaceCategory.query.filter_by(active=True).order_by(MarketplaceCategory.name).all()
+    category_names = [c.name for c in categories]
+    for row in db.session.query(Product.category).join(User).distinct().order_by(Product.category).all():
+        if row[0] and row[0] not in category_names:
+            category_names.append(row[0])
+    return render_template("marketplace.html", products=products, categories=category_names, term=term, selected_category=category)
 
 @app.route("/market/product/<int:product_id>")
 def public_product(product_id):
-    product = Product.query.join(User).filter(Product.id == product_id, Product.quantity > 0).first_or_404()
+    product = Product.query.join(User).filter(Product.id == product_id).first_or_404()
     seller = db.session.get(User, product.user_id)
     return render_template("product_detail.html", product=product, seller=seller)
+
+@app.route("/interest/<int:product_id>", methods=["POST"])
+@login_required
+def register_product_interest(product_id):
+    if current_user.role != "buyer":
+        abort(403)
+    product = Product.query.join(User).filter(Product.id == product_id).first_or_404()
+    if product.quantity > 0:
+        flash("This product is currently in stock. You can send a purchase enquiry instead.", "info")
+        return redirect(url_for("public_product", product_id=product.id))
+    existing = ProductInterest.query.filter_by(buyer_id=current_user.id, product_id=product.id, status="Waiting for restock").first()
+    if existing:
+        flash("You have already registered interest in this product.", "info")
+    else:
+        buyer_name = request.form.get("buyer_name", "").strip() or current_user.owner_name
+        buyer_phone = request.form.get("buyer_phone", "").strip() or current_user.public_phone
+        if not buyer_phone:
+            flash("Please add your WhatsApp or phone number so the seller can contact you.", "warning")
+            return redirect(url_for("public_product", product_id=product.id))
+        db.session.add(ProductInterest(buyer_id=current_user.id, seller_id=product.user_id, product_id=product.id,
+            buyer_name=buyer_name[:140], buyer_phone=buyer_phone[:40]))
+        db.session.commit()
+        flash("Your interest has been sent. The seller can see your request when the product is restocked.", "success")
+    return redirect(url_for("public_product", product_id=product.id))
+
+@app.route("/seller/interests")
+@login_required
+@seller_required
+def seller_interests():
+    interests = ProductInterest.query.filter_by(seller_id=current_user.id).order_by(ProductInterest.created_at.desc()).all()
+    return render_template("seller_interests.html", interests=interests, customer_access=customer_access_is_current(current_user))
+
+@app.route("/buy/<int:product_id>", methods=["POST"])
+@login_required
+def start_purchase(product_id):
+    if current_user.role != "buyer":
+        abort(403)
+    product = Product.query.join(User).filter(
+        Product.id == product_id, Product.quantity > 0,
+        User.subscription_active.is_(True),
+        db.or_(User.subscription_expires_at.is_(None), User.subscription_expires_at > datetime.utcnow())
+    ).first_or_404()
+    quantity = request.form.get("quantity", type=int)
+    buyer_name = request.form.get("buyer_name", "").strip()
+    buyer_phone = request.form.get("buyer_phone", "").strip()
+    buyer_location = request.form.get("buyer_location", "").strip()
+    if not quantity or quantity < 1 or quantity > product.quantity or not buyer_name or not buyer_phone or not buyer_location:
+        flash("Please enter valid purchase details and a quantity available in stock.", "danger")
+        return redirect(url_for("public_product", product_id=product.id))
+    purchase = BuyerPurchase(
+        buyer_id=current_user.id, seller_id=product.user_id, product_id=product.id,
+        product_name=product.name, unit_price=product.selling_price, quantity=quantity,
+        buyer_name=buyer_name, buyer_phone=buyer_phone, buyer_location=buyer_location
+    )
+    db.session.add(purchase)
+    db.session.commit()
+    flash("Your purchase enquiry has been recorded. Contact the seller to confirm availability, delivery and payment.", "success")
+    return redirect(url_for("buyer_purchases"))
+
+@app.route("/my-purchases")
+@login_required
+def buyer_purchases():
+    if current_user.role != "buyer":
+        abort(403)
+    purchases = BuyerPurchase.query.filter_by(buyer_id=current_user.id).order_by(BuyerPurchase.created_at.desc()).all()
+    return render_template("buyer_purchases.html", purchases=purchases, zambia_datetime=zambia_datetime)
 
 @app.route("/register", methods=["GET","POST"])
 def register():
@@ -424,6 +545,10 @@ def expenses_page():
 @seller_required
 def inventory_page():
     form = ProductForm()
+    active_categories = MarketplaceCategory.query.filter_by(active=True).order_by(MarketplaceCategory.name).all()
+    if not active_categories:
+        active_categories = [MarketplaceCategory(name=n) for n in ["Fashion & Clothing", "Gaming", "Electronics", "Home & Furniture", "Food & Groceries", "Automotive", "Beauty & Personal Care", "Hardware & Building", "Sports & Outdoors", "Services", "Other"]]
+    form.category.choices = [(c.name, c.name) for c in active_categories]
     if form.validate_on_submit():
         if not subscription_is_current(current_user):
             flash("An active paid subscription is required before you can add products. Choose a plan and complete payment first.", "warning")
@@ -448,7 +573,7 @@ def inventory_page():
                 flash(f"Your {plan_details['name']} plan allows up to {plan_details['picture_limit']} pictures per product. Upgrade for more.", "warning")
                 break
             valid_uploads.append((file, ext))
-        product = Product(user_id=current_user.id, name=form.name.data, description=form.description.data or "", category=form.category.data, selling_price=form.selling_price.data, quantity=form.quantity.data, low_stock_at=form.low_stock_at.data)
+        product = Product(user_id=current_user.id, name=form.name.data, description=form.description.data or "", category=form.category.data, subcategory=(form.subcategory.data or "").strip(), selling_price=form.selling_price.data, quantity=form.quantity.data, low_stock_at=form.low_stock_at.data)
         db.session.add(product)
         db.session.flush()
         for file, ext in valid_uploads:
@@ -606,7 +731,7 @@ def request_customer_access():
 def submit_payment(payment_type, item):
     if payment_type == "seller_plan":
         if item not in PLANS or current_user.role == "buyer": abort(404)
-        amount = PLANS[item]["price"]
+        amount = get_plan_prices()[item]
         title = PLANS[item]["name"] + " seller subscription"
     elif payment_type == "advertising":
         if item not in AD_PACKAGES: abort(404)
@@ -761,6 +886,27 @@ def admin_ad_prices():
     flash("Advertising package prices updated.", "success")
     return redirect(url_for("admin"))
 
+@app.route("/admin/plan-prices", methods=["POST"])
+@login_required
+def admin_plan_prices():
+    admin_email = os.getenv("ADMIN_EMAIL", "")
+    if not admin_email or current_user.email.lower() != admin_email.lower():
+        abort(403)
+    for key in PLANS:
+        value = request.form.get(key, type=int)
+        if value is None or value < 0 or value > 1000000:
+            flash("Enter valid non-negative prices for all seller plans.", "danger")
+            return redirect(url_for("admin"))
+        setting_key = f"plan_{key}"
+        setting = PlatformSetting.query.filter_by(key=setting_key).first()
+        if setting is None:
+            db.session.add(PlatformSetting(key=setting_key, value=str(value)))
+        else:
+            setting.value = str(value)
+    db.session.commit()
+    flash("Seller subscription prices updated. New payment requests will use these prices.", "success")
+    return redirect(url_for("admin"))
+
 @app.route("/admin")
 @login_required
 def admin():
@@ -776,7 +922,50 @@ def admin():
             except ValueError: pass
     settings = {x.key: x.value for x in PlatformSetting.query.filter(PlatformSetting.key.in_(["mtn_number","mtn_name","airtel_number","airtel_name"])).all()}
     payments = SubscriptionPayment.query.order_by(SubscriptionPayment.created_at.desc()).all()
-    return render_template("admin.html", users=users, total_sales=Sale.query.count(), total_expenses=Expense.query.count(), ads=ads, ad_prices=ad_prices, settings=settings, payments=payments)
+    return render_template("admin.html", users=users, total_sales=Sale.query.count(), total_expenses=Expense.query.count(), ads=ads, ad_prices=ad_prices, plan_prices=get_plan_prices(), settings=settings, payments=payments, marketplace_categories=MarketplaceCategory.query.order_by(MarketplaceCategory.name).all(), category_counts={c.name: Product.query.filter_by(category=c.name).count() for c in MarketplaceCategory.query.all()})
+
+@app.route("/admin/categories", methods=["POST"])
+@login_required
+def admin_categories():
+    admin_email = os.getenv("ADMIN_EMAIL", "")
+    if not admin_email or current_user.email.lower() != admin_email.lower():
+        abort(403)
+    action = request.form.get("action", "save")
+    if action == "delete":
+        category = db.session.get(MarketplaceCategory, int(request.form.get("category_id", "0"))) or abort(404)
+        if Product.query.filter_by(category=category.name).first():
+            flash("This category is used by products. Rename it or keep it active so existing listings remain organised.", "warning")
+        else:
+            db.session.delete(category)
+            db.session.commit()
+            flash("Category removed.", "success")
+        return redirect(url_for("admin"))
+    name = (request.form.get("name") or "").strip()
+    subcategories = (request.form.get("subcategories") or "").strip()
+    category_id = request.form.get("category_id", "").strip()
+    if not name or len(name) > 80:
+        flash("Enter a category name of 1–80 characters.", "danger")
+        return redirect(url_for("admin"))
+    existing = MarketplaceCategory.query.filter(db.func.lower(MarketplaceCategory.name) == name.lower()).first()
+    if existing and (not category_id or existing.id != int(category_id)):
+        flash("That category already exists.", "warning")
+        return redirect(url_for("admin"))
+    category = db.session.get(MarketplaceCategory, int(category_id)) if category_id else None
+    if category_id and not category:
+        abort(404)
+    if category is None:
+        category = MarketplaceCategory(name=name, subcategories=subcategories)
+        db.session.add(category)
+    else:
+        old_name = category.name
+        category.name = name
+        category.subcategories = subcategories
+        if old_name != name:
+            Product.query.filter_by(category=old_name).update({Product.category: name})
+    category.active = True
+    db.session.commit()
+    flash("Marketplace category saved.", "success")
+    return redirect(url_for("admin"))
 
 @app.route("/admin/subscription/<int:user_id>/<action>", methods=["POST"])
 @login_required
@@ -832,6 +1021,22 @@ def not_found(_): return render_template("error.html", code=404, message="We cou
 
 with app.app_context():
     db.create_all()
+    if MarketplaceCategory.query.count() == 0:
+        for category_name, subs in [
+            ("Fashion & Clothing", "Clothing, Shoes, Bags, Accessories"),
+            ("Gaming", "Consoles, Games, Controllers, Gaming Accessories"),
+            ("Electronics", "Phones, Computers, TVs, Accessories"),
+            ("Home & Furniture", "Furniture, Appliances, Home Décor"),
+            ("Food & Groceries", "Groceries, Fresh Produce, Packaged Food"),
+            ("Automotive", "Spare Parts, Tyres, Accessories"),
+            ("Beauty & Personal Care", "Cosmetics, Skincare, Hair Care"),
+            ("Hardware & Building", "Tools, Building Materials, Equipment"),
+            ("Sports & Outdoors", "Sportswear, Equipment, Outdoor Gear"),
+            ("Services", "Repairs, Professional Services, Events"),
+            ("Other", "Other products and services"),
+        ]:
+            db.session.add(MarketplaceCategory(name=category_name, subcategories=subs))
+        db.session.commit()
     # Lightweight SQLite migration for existing ZedStacks installations.
     inspector = db.inspect(db.engine)
     if "product" in inspector.get_table_names():
@@ -841,6 +1046,8 @@ with app.app_context():
                 connection.exec_driver_sql("ALTER TABLE product ADD COLUMN description TEXT DEFAULT ''")
             if "category" not in columns:
                 connection.exec_driver_sql("ALTER TABLE product ADD COLUMN category VARCHAR(80) DEFAULT 'General'")
+            if "subcategory" not in columns:
+                connection.exec_driver_sql("ALTER TABLE product ADD COLUMN subcategory VARCHAR(80) DEFAULT ''")
     if "sale" in inspector.get_table_names():
         sale_columns = {col["name"] for col in inspector.get_columns("sale")}
         with db.engine.begin() as connection:
