@@ -1,3 +1,78 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}ZedStacks{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head><body>
-<header class="top"><a class="logo" href="{{ url_for('home') }}"><span class="mark">Z</span><span>ZedStacks<small>BUSINESS, ORGANISED.</small></span></a><nav class="market-nav"><a href="{{ url_for('marketplace') }}">Marketplace</a><a href="{{ url_for('business_directory') }}">Business Directory</a></nav>{% if current_user.is_authenticated %}<nav>{% if current_user.role == 'buyer' %}<a href="{{ url_for('marketplace') }}">Shop products</a><a href="{{ url_for('buyer_purchases') }}">My Purchases</a>{% elif current_user.role == 'advertiser' %}<a href="{{ url_for('business_ad_manage') }}">My advertisement</a>{% else %}<a href="{{ url_for('dashboard') }}">Seller Dashboard</a><a href="{{ url_for('sales_page') }}">Sales</a><a href="{{ url_for('expenses_page') }}">Expenses</a><a href="{{ url_for('inventory_page') }}">Inventory</a><a href="{{ url_for('reports') }}">Reports</a><a href="{{ url_for('plans') }}">Plans</a><a href="{{ url_for('seller_profile') }}">Seller contact details</a><a href="{{ url_for('business_ad_manage') }}">Advertise business</a>{% endif %}<a href="{{ url_for('logout') }}">Sign out</a></nav>{% else %}<nav><a href="{{ url_for('marketplace') }}">Marketplace</a><a href="{{ url_for('business_directory') }}">Business Directory</a><a href="{{ url_for('plans') }}">Pricing</a><a href="{{ url_for('login') }}">Sign in</a><a class="navbtn" href="{{ url_for('register') }}">Create account</a></nav>{% endif %}</header>
-<main class="wrap">{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}{% block content %}{% endblock %}</main><footer>© {{ current_year }} ZedStacks · Built for growing businesses in Zambia</footer></body></html>
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ZedStacks{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<style>
+.logo {display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:25px}
+.logo b {font-weight:900}
+.logo small {display:block;font-size:11px;color:#168a42;letter-spacing:1px}
+.mark {background:#168a42;border-radius:12px;padding:7px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="logo" href="{{ url_for('home') }}">
+<span class="mark">
+<svg viewBox="0 0 64 64" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
+<path d="M5 12h8l7 29h29l8-21H17" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="49" r="4" fill="white"/>
+<circle cx="47" cy="49" r="4" fill="white"/>
+<text x="31" y="31" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Z</text>
+</svg>
+</span>
+<span><b><span style="color:#168a42">Zed</span><span style="color:#f47721">Stacks</span></b><small>Buy • Sell • Grow</small></span>
+</a>
+
+<nav class="market-nav">
+<a href="{{ url_for('marketplace') }}">Marketplace</a>
+<a href="{{ url_for('business_directory') }}">Business Directory</a>
+</nav>
+
+{% if current_user.is_authenticated %}
+<nav>
+{% if current_user.role == 'buyer' %}
+<a href="{{ url_for('marketplace') }}">Shop products</a>
+<a href="{{ url_for('buyer_purchases') }}">My Purchases</a>
+{% elif current_user.role == 'advertiser' %}
+<a href="{{ url_for('business_ad_manage') }}">My advertisement</a>
+{% else %}
+<a href="{{ url_for('dashboard') }}">Seller Dashboard</a>
+<a href="{{ url_for('sales_page') }}">Sales</a>
+<a href="{{ url_for('expenses_page') }}">Expenses</a>
+<a href="{{ url_for('inventory_page') }}">Inventory</a>
+<a href="{{ url_for('reports') }}">Reports</a>
+<a href="{{ url_for('plans') }}">Plans</a>
+<a href="{{ url_for('seller_profile') }}">Seller contact details</a>
+<a href="{{ url_for('business_ad_manage') }}">Advertise business</a>
+{% endif %}
+<a href="{{ url_for('logout') }}">Sign out</a>
+</nav>
+{% else %}
+<nav>
+<a href="{{ url_for('marketplace') }}">Marketplace</a>
+<a href="{{ url_for('business_directory') }}">Business Directory</a>
+<a href="{{ url_for('plans') }}">Pricing</a>
+<a href="{{ url_for('login') }}">Sign in</a>
+<a class="navbtn" href="{{ url_for('register') }}">Create account</a>
+</nav>
+{% endif %}
+</header>
+
+<main class="wrap">
+{% with messages=get_flashed_messages(with_categories=true) %}
+{% if messages %}
+{% for category,message in messages %}
+<div class="flash {{ category }}">{{ message }}</div>
+{% endfor %}
+{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+</main>
+
+<footer>© {{ current_year }} ZedStacks · Built for growing businesses in Zambia</footer>
+</body>
+</html>
