@@ -13,7 +13,7 @@ from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 
 load_dotenv()
-app = Flask(__name__)
+app = Flask(__name__, template_folder=".")
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "CHANGE-THIS-SECRET-KEY-BEFORE-DEPLOYMENT")
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///zedstacks.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
