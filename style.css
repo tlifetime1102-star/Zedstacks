@@ -123,3 +123,124 @@ body {
 .mark {
   background: #168a42;
 }
+
+/* ZEDSTACKS — COMPLETE WEBSITE DESIGN */
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --blue: #168a42;
+  --green: #168a42;
+  --navy: #14532d;
+  --cyan: #f47721;
+  --orange: #f47721;
+  --bg: #f7faf7;
+  --ink: #183323;
+  --muted: #687b6d;
+  --line: #e1ebe3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Nunito Sans', Arial, sans-serif !important;
+  background: #f7faf7 !important;
+  color: #183323 !important;
+}
+
+h1, h2, h3, h4, h5, h6,
+button, input, select, textarea {
+  font-family: 'Nunito Sans', Arial, sans-serif !important;
+}
+
+.top {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e1ebe3;
+}
+
+.wrap {
+  background: transparent;
+}
+
+.feature, .panel, .plan, .auth,
+.stats article, .market-card, .seller-box,
+.purchase-card, .hero-card {
+  background: #ffffff !important;
+  border: 1px solid #e1ebe3;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(20, 83, 45, 0.05);
+}
+
+.btn, .top nav .navbtn {
+  background: #168a42 !important;
+  color: #ffffff !important;
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+.btn:hover, .top nav .navbtn:hover {
+  background: #116b34 !important;
+}
+
+.btn.light {
+  background: #ffffff !important;
+  color: #168a42 !important;
+  border: 1px solid #168a42;
+}
+
+.hero, .market-hero, .aihero {
+  background: linear-gradient(120deg, #14532d, #168a42) !important;
+  color: #ffffff;
+  border-radius: 22px;
+}
+
+.hero h1 em, .market-hero h1 em {
+  color: #ff9a45 !important;
+}
+
+.eyebrow {
+  color: #f47721 !important;
+}
+
+.input, input, select, textarea {
+  border-radius: 10px;
+  border-color: #dce9df;
+}
+
+.input:focus, input:focus, select:focus, textarea:focus {
+  border-color: #168a42 !important;
+  outline-color: #168a42;
+}
+
+a {
+  transition: color 0.2s ease;
+}
+
+footer {
+  background: #ffffff;
+  border-top: 1px solid #e1ebe3;
+  color: #687b6d;
+  font-family: 'Nunito Sans', Arial, sans-serif;
+}
+
+.category-tag, .quick a, .status-pill {
+  background: #edf7ef !important;
+  color: #176b38 !important;
+}
+
+table th {
+  background: #f1f7f2;
+  color: #42634b;
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 14px;
+  }
+  .top {
+    background: #ffffff !important;
+  }
+}
+
