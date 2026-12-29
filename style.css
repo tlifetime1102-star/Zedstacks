@@ -244,3 +244,126 @@ table th {
   }
 }
 
+/* ZEDSTACKS — CONSISTENT DESIGN FOR ALL PAGES */
+
+html, body {
+  background: #f7faf7 !important;
+  color: #183323 !important;
+}
+
+.wrap {
+  background: transparent !important;
+}
+
+/* All navigation */
+.top {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e1ebe3;
+}
+
+.top nav a:hover {
+  color: #168a42 !important;
+}
+
+/* All content cards and panels */
+.panel,
+.feature,
+.plan,
+.auth,
+.stats article,
+.market-card,
+.seller-box,
+.purchase-card,
+.hero-card {
+  background: #ffffff !important;
+  border: 1px solid #e1ebe3 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 20px rgba(20, 83, 45, 0.05);
+}
+
+/* All main action buttons */
+.btn,
+button,
+.top nav .navbtn {
+  background-color: #168a42;
+  color: #ffffff;
+  border-radius: 10px;
+}
+
+.btn.light {
+  background: #ffffff !important;
+  color: #168a42 !important;
+  border: 1px solid #168a42;
+}
+
+/* All page banners */
+.hero,
+.market-hero,
+.aihero {
+  background: linear-gradient(120deg, #14532d, #168a42) !important;
+  color: #ffffff !important;
+  border-radius: 22px;
+}
+
+/* Orange highlights */
+.eyebrow {
+  color: #f47721 !important;
+}
+
+.hero h1 em,
+.market-hero h1 em {
+  color: #ff9a45 !important;
+}
+
+/* Forms and input fields */
+input,
+select,
+textarea,
+.input {
+  border: 1px solid #dce9df;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.input:focus {
+  border-color: #168a42 !important;
+  outline-color: #168a42;
+}
+
+/* Tables and dashboard details */
+table th {
+  background: #edf7ef !important;
+  color: #315c3c !important;
+}
+
+.category-tag,
+.quick a,
+.status-pill {
+  background: #edf7ef !important;
+  color: #176b38 !important;
+}
+
+/* Footer */
+footer {
+  background: #ffffff !important;
+  border-top: 1px solid #e1ebe3;
+  color: #687b6d;
+}
+
+/* Mobile consistency */
+@media (max-width: 600px) {
+  .top {
+    background: #ffffff !important;
+  }
+
+  .panel,
+  .feature,
+  .plan,
+  .auth {
+    border-radius: 14px !important;
+  }
+}
+
