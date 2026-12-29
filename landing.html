@@ -1,3 +1,153 @@
-{% extends "base.html" %}{% block title %}ZedStacks — Business, organised{% if premium_ads %}<section class="features"><h2>Featured businesses</h2><div class="grid">{% for ad in premium_ads %}<article class="feature">{% if ad.image_filename %}<img style="width:100%;max-height:160px;object-fit:cover" src="{{ url_for('static',filename='uploads/businesses/'+ad.image_filename) }}">{% endif %}<h3>{{ ad.business_name }}</h3><p>{{ ad.description }}</p><small>{{ ad.category }} · {{ ad.location }}</small>{% if ad.whatsapp %}<p><a class="btn small" href="https://wa.me/{{ ad.whatsapp|replace('+','')|replace(' ','')|replace('-','') }}">WhatsApp</a></p>{% endif %}</article>{% endfor %}</div></section>{% endif %}{% endblock %}{% block content %}
-<section class="hero"><div><span class="eyebrow">BUSINESS MANAGEMENT, SIMPLIFIED</span><h1>Run your business.<br><em>Understand your numbers.</em></h1><p>Discover products from local businesses, or manage your sales, expenses and stock in one workspace. Built for Zambian entrepreneurs.</p><div class="actions"><a class="btn" href="{{ url_for('marketplace') }}">Browse marketplace</a><a class="btn light" href="{{ url_for('register') }}">Start selling</a><a class="btn light" href="{{ url_for('plans') }}">View plans</a></div><small class="muted">Plans from K60/month · Zambian Kwacha</small></div><div class="hero-card"><div class="eyebrow">BUSINESS SNAPSHOT</div><div class="big">K 12,450</div><small>Illustrative sales overview</small><div class="mini-grid"><div><b>Sales</b><strong>K12,450</strong></div><div><b>Expenses</b><strong>K4,200</strong></div><div><b>Stock</b><strong>Tracked</strong></div><div><b>Reports</b><strong>Ready</strong></div></div></div></section>
-<section class="features"><h2>Everything in one place</h2><div class="grid">{% for icon,title,desc in [('↗','Sales tracking','Record daily sales and payment methods.'),('↘','Expense tracking','Understand where business money goes.'),('▤','Inventory','Track quantities and low-stock items.'),('✧','Business assistant','Get summaries and practical insights.'),('♙','Customers','Keep customer information organised.'),('▥','Reports','Review performance and export records.')] %}<article class="feature"><div class="feature-icon">{{ icon }}</div><h3>{{ title }}</h3><p>{{ desc }}</p></article>{% endfor %}</div></section>{% if premium_ads %}<section class="features"><h2>Featured businesses</h2><div class="grid">{% for ad in premium_ads %}<article class="feature">{% if ad.image_filename %}<img style="width:100%;max-height:160px;object-fit:cover" src="{{ url_for('static',filename='uploads/businesses/'+ad.image_filename) }}">{% endif %}<h3>{{ ad.business_name }}</h3><p>{{ ad.description }}</p><small>{{ ad.category }} · {{ ad.location }}</small>{% if ad.whatsapp %}<p><a class="btn small" href="https://wa.me/{{ ad.whatsapp|replace('+','')|replace(' ','')|replace('-','') }}">WhatsApp</a></p>{% endif %}</article>{% endfor %}</div></section>{% endif %}{% endblock %}
+
+{% extends "base.html" %}
+{% block title %}ZedStacks — Buy • Sell • Grow{% endblock %}
+
+{% block content %}
+
+<style>
+.market-home {color:#183323}
+.market-home .home-hero {
+  background:linear-gradient(120deg,#14532d,#168a42);
+  color:white;border-radius:22px;padding:42px 30px;
+  display:grid;grid-template-columns:1.2fr .8fr;
+  gap:25px;align-items:center;margin-bottom:28px;
+}
+.market-home .home-hero h1 {font-size:clamp(32px,5vw,48px);line-height:1.1;margin:12px 0}
+.market-home .home-hero p {color:#e4f5e8;line-height:1.7}
+.market-home .orange {color:#ff9a45}
+.market-home .home-search {display:flex;gap:8px;margin-top:22px}
+.market-home .home-search a {background:#f47721;color:white;padding:13px 17px;border-radius:9px;text-decoration:none;font-weight:bold}
+.market-home .hero-art {background:#fff;border-radius:18px;padding:22px;color:#183323;text-align:center}
+.market-home .hero-art .cart {font-size:85px}
+.market-home .categories {display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:18px 0 35px}
+.market-home .category {background:white;border:1px solid #e1ebe3;border-radius:13px;padding:17px 8px;text-align:center;text-decoration:none;color:#183323;font-size:12px;font-weight:750}
+.market-home .category span {display:block;font-size:27px;margin-bottom:8px}
+.market-home .section-heading {display:flex;justify-content:space-between;align-items:center;gap:10px;margin:30px 0 15px}
+.market-home .section-heading h2 {font-size:22px;margin:0}
+.market-home .section-heading a {color:#168a42;font-weight:bold;text-decoration:none;font-size:13px}
+.market-home .product-showcase {display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.market-home .product-card {background:white;border:1px solid #e1ebe3;border-radius:14px;overflow:hidden}
+.market-home .product-card img {width:100%;height:160px;object-fit:cover;display:block}
+.market-home .product-info {padding:13px}
+.market-home .product-info h3 {font-size:14px;margin:0 0 7px}
+.market-home .product-info p {font-size:12px;color:#687b6d}
+.market-home .price {font-size:19px;font-weight:850;color:#168a42}
+.market-home .shop-btn {display:block;text-align:center;background:#168a42;color:white;text-decoration:none;padding:10px;border-radius:8px;font-size:12px;font-weight:bold;margin-top:12px}
+.market-home .sell-banner {background:#fff3e9;border-radius:17px;padding:25px;margin-top:35px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.market-home .sell-banner h2 {margin:0 0 8px;color:#14532d}
+.market-home .sell-banner a {background:#f47721;color:white;padding:12px 18px;border-radius:9px;text-decoration:none;font-weight:bold;white-space:nowrap}
+@media(max-width:700px) {
+ .market-home .home-hero {grid-template-columns:1fr;padding:27px 20px}
+ .market-home .hero-art {display:none}
+ .market-home .categories {grid-template-columns:repeat(3,1fr)}
+ .market-home .product-showcase {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .market-home .product-card img {height:125px}
+ .market-home .sell-banner {align-items:flex-start;flex-direction:column}
+}
+</style>
+
+<div class="market-home">
+
+<section class="home-hero">
+ <div>
+  <div class="orange"><strong>WELCOME TO ZEDSTACKS</strong></div>
+  <h1>Buy. Sell.<br><span class="orange">Grow your business.</span></h1>
+  <p>Your marketplace for discovering products and connecting with businesses across Zambia.</p>
+  <div class="home-search">
+   <a href="{{ url_for('marketplace') }}">Explore marketplace →</a>
+  </div>
+  <p><strong>Buy • Sell • Grow</strong></p>
+ </div>
+ <div class="hero-art">
+  <div class="cart">🛒</div>
+  <h2><span style="color:#168a42">Zed</span><span style="color:#f47721">Stacks</span></h2>
+  <p>Shop local. Support business. Grow together.</p>
+ </div>
+</section>
+
+<div class="section-heading">
+ <h2>Shop by category</h2>
+ <a href="{{ url_for('marketplace') }}">View all →</a>
+</div>
+
+<div class="categories">
+ <a class="category" href="{{ url_for('marketplace') }}"><span>👕</span>Fashion</a>
+ <a class="category" href="{{ url_for('marketplace') }}"><span>📱</span>Electronics</a>
+ <a class="category" href="{{ url_for('marketplace') }}"><span>🎮</span>Gaming</a>
+ <a class="category" href="{{ url_for('marketplace') }}"><span>🏠</span>Home</a>
+ <a class="category" href="{{ url_for('marketplace') }}"><span>💄</span>Beauty</a>
+ <a class="category" href="{{ url_for('marketplace') }}"><span>🛒</span>More</a>
+</div>
+
+<div class="section-heading">
+ <h2>Discover products</h2>
+ <a href="{{ url_for('marketplace') }}">Browse products →</a>
+</div>
+
+<div class="product-showcase">
+ <article class="product-card">
+  <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500" alt="Wristwatch">
+  <div class="product-info">
+   <h3>Wrist Watches</h3>
+   <p>Fashion and accessories</p>
+   <a class="shop-btn" href="{{ url_for('marketplace') }}">Explore</a>
+  </div>
+ </article>
+ <article class="product-card">
+  <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500" alt="Headphones">
+  <div class="product-info">
+   <h3>Headphones</h3>
+   <p>Electronics and gadgets</p>
+   <a class="shop-btn" href="{{ url_for('marketplace') }}">Explore</a>
+  </div>
+ </article>
+ <article class="product-card">
+  <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500" alt="Sneakers">
+  <div class="product-info">
+   <h3>Trendy Sneakers</h3>
+   <p>Fashion and footwear</p>
+   <a class="shop-btn" href="{{ url_for('marketplace') }}">Explore</a>
+  </div>
+ </article>
+ <article class="product-card">
+  <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=500" alt="Camera">
+  <div class="product-info">
+   <h3>Digital Cameras</h3>
+   <p>Technology and gadgets</p>
+   <a class="shop-btn" href="{{ url_for('marketplace') }}">Explore</a>
+  </div>
+ </article>
+</div>
+
+{% if premium_ads %}
+<div class="section-heading">
+ <h2>Featured Zambian businesses</h2>
+</div>
+<div class="product-showcase">
+ {% for ad in premium_ads %}
+ <article class="product-card">
+  {% if ad.image_filename %}
+  <img src="{{ url_for('static',filename='uploads/businesses/'+ad.image_filename) }}" alt="{{ ad.business_name }}">
+  {% endif %}
+  <div class="product-info">
+   <h3>{{ ad.business_name }}</h3>
+   <p>{{ ad.category }} · {{ ad.location }}</p>
+   {% if ad.whatsapp %}
+   <a class="shop-btn" href="https://wa.me/{{ ad.whatsapp|replace('+','')|replace(' ','')|replace('-','') }}">WhatsApp</a>
+   {% endif %}
+  </div>
+ </article>
+ {% endfor %}
+</div>
+{% endif %}
+
+<section class="sell-banner">
+ <div>
+  <h2>Have products to sell?</h2>
+  <p>Join ZedStacks and take your business online.</p>
+ </div>
+ <a href="{{ url_for('register') }}">Start selling →</a>
+</section>
+
+</div>
+{% endblock %}
