@@ -4,3 +4,122 @@
 .market-hero{background:linear-gradient(120deg,#101d35,#1c4776);color:#fff;border-radius:22px;padding:clamp(25px,5vw,48px);margin-bottom:32px}.market-hero h1{font-size:clamp(29px,5vw,44px);letter-spacing:-1.5px;margin:12px 0}.market-hero h1 em{font-style:normal;color:#65c9dc}.market-hero p{color:#c5d4e7;max-width:620px;line-height:1.6;font-size:13px}.market-search{display:grid;grid-template-columns:1.5fr 1fr auto;gap:9px;max-width:780px;margin-top:23px}.market-search .input{min-width:0}.market-heading{display:flex;justify-content:space-between;align-items:end;margin:12px 0 17px}.market-heading h2{margin:5px 0;font-size:23px}.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.market-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}.market-photo{display:block;height:185px;background:#edf2f8}.market-photo img{width:100%;height:100%;object-fit:cover;display:block}.no-photo{display:grid;place-items:center;background:linear-gradient(135deg,#eaf0fa,#dce7f7);color:#3478f6;font-size:45px;font-weight:900}.market-card-body{padding:14px}.category-tag{display:inline-block;background:#edf4ff;color:#3567b4;border-radius:30px;padding:5px 8px;font-size:9px;font-weight:800}.market-card h3{font-size:15px;margin:9px 0 5px}.market-card h3 a{color:var(--ink);text-decoration:none}.seller-line{font-size:11px;color:var(--muted);margin:0 0 12px}.market-price{font-size:19px;display:block;margin-bottom:12px}.empty-market{grid-column:1/-1}.breadcrumb{font-size:12px;color:var(--muted);margin:0 0 18px}.breadcrumb a{color:var(--blue)}.detail-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:start}.detail-main-photo{height:430px;border-radius:17px;overflow:hidden;background:#edf2f8}.detail-main-photo img{width:100%;height:100%;object-fit:contain;display:block}.detail-thumbs{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.detail-thumbs button{width:72px;height:72px;border:1px solid var(--line);border-radius:9px;padding:3px;background:#fff;overflow:hidden}.detail-thumbs img{width:100%;height:100%;object-fit:cover}.detail-info h1{font-size:32px;margin:12px 0}.detail-price{font-size:30px;font-weight:900}.stock-status{font-size:12px;color:var(--green);font-weight:750}.detail-description{font-size:14px;line-height:1.7;color:#53627a;white-space:pre-wrap}.seller-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:22px 0}.seller-box h3{margin:8px 0 3px}.seller-box p{font-size:12px;margin:5px 0}.seller-box .btn{margin-top:12px}.market-nav{margin-left:auto;margin-right:0}.top .market-nav a{color:var(--blue)}@media(max-width:900px){.product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.detail-layout{grid-template-columns:1fr 1fr}.detail-main-photo{height:350px}}@media(max-width:600px){.market-search{grid-template-columns:1fr}.market-search .btn{width:100%}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.market-photo{height:145px}.market-card-body{padding:10px}.detail-layout{grid-template-columns:1fr;gap:20px}.detail-main-photo{height:320px}.market-heading{align-items:start;flex-direction:column;gap:5px}.top .market-nav{margin:0}}
 
 .purchase-box{margin-top:18px}.purchase-list{display:grid;gap:12px}.purchase-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;justify-content:space-between;gap:20px;align-items:center}.purchase-card h2{font-size:18px;margin:10px 0 5px}.purchase-meta{display:grid;gap:7px;text-align:right;font-size:12px}.purchase-meta strong{font-size:19px}.status-pill{display:inline-block;border-radius:30px;padding:5px 9px;background:#edf4ff;color:#3567b4;font-size:10px;font-weight:800}@media(max-width:600px){.market-search{grid-template-columns:1fr}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.market-photo{height:135px}.detail-layout{grid-template-columns:1fr;gap:18px}.detail-main-photo{height:300px}.purchase-card{align-items:flex-start;flex-direction:column}.purchase-meta{text-align:left}.market-heading{align-items:flex-start;flex-direction:column;gap:5px}}
+
+/* ZEDSTACKS OFFICIAL BRAND COLOURS */
+:root {
+  --navy: #14532d;
+  --blue: #168a42;
+  --cyan: #f47721;
+  --bg: #f7faf7;
+  --ink: #183323;
+  --muted: #687b6d;
+  --line: #e1ebe3;
+  --green: #168a42;
+}
+
+/* GENERAL WEBSITE */
+body {
+  background: #f7faf7;
+  color: #183323;
+}
+
+/* HEADER AND NAVIGATION */
+.top {
+  background: #ffffff;
+}
+
+.top nav a:hover {
+  color: #168a42;
+}
+
+.top nav .navbtn {
+  background: #168a42;
+  color: white;
+}
+
+/* BUTTONS */
+.btn {
+  background: #168a42;
+  color: white;
+}
+
+.btn:hover {
+  background: #116b34;
+}
+
+.btn.light {
+  background: white;
+  color: #168a42;
+  border: 1px solid #168a42;
+}
+
+/* HOMEPAGE */
+.hero,
+.market-hero,
+.aihero {
+  background: linear-gradient(120deg, #14532d, #168a42);
+  color: white;
+}
+
+.hero h1 em,
+.market-hero h1 em {
+  color: #ff9a45;
+}
+
+.eyebrow {
+  color: #f47721;
+}
+
+/* CARDS AND DASHBOARDS */
+.feature,
+.panel,
+.plan,
+.stats article,
+.market-card {
+  background: white;
+}
+
+.feature-icon {
+  color: #168a42;
+}
+
+.plan.featured {
+  border-color: #168a42;
+}
+
+/* FORMS */
+.input:focus {
+  border-color: #168a42;
+  box-shadow: 0 0 0 3px #168a421b;
+}
+
+/* MARKETPLACE */
+.category-tag,
+.quick a,
+.status-pill {
+  background: #edf7ef;
+  color: #176b38;
+}
+
+.market-nav a {
+  color: #168a42 !important;
+}
+
+.no-photo {
+  color: #168a42;
+  background: #edf7ef;
+}
+
+/* LINKS */
+.auth a:not(.btn) {
+  color: #168a42;
+}
+
+/* BRAND ACCENTS */
+.logo small {
+  color: #168a42;
+}
+
+.mark {
+  background: #168a42;
+}
