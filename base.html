@@ -3,28 +3,243 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#168a42">
+<meta name="description" content="ZedStacks - Buy, Sell and Grow across Zambia.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
 <title>{% block title %}ZedStacks{% endblock %}</title>
+
 <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+
 <style>
-.logo {display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:25px}
-.logo b {font-weight:900}
-.logo small {display:block;font-size:11px;color:#168a42;letter-spacing:1px}
-.mark {background:#168a42;border-radius:12px;padding:7px;display:flex;align-items:center}
+:root {
+ --zed-green:#168a42;
+ --zed-dark:#14532d;
+ --zed-orange:#f47721;
+ --app-bg:#f4f7f4;
+}
+
+* {box-sizing:border-box}
+
+body {
+ margin:0;
+ background:var(--app-bg);
+ color:#183323;
+ font-family:Arial,Helvetica,sans-serif;
+ padding-bottom:20px;
+}
+
+.top {
+ background:#fff;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:20px;
+ padding:12px 4%;
+ border-bottom:1px solid #e4ebe5;
+ position:sticky;
+ top:0;
+ z-index:100;
+}
+
+.logo {
+ display:flex;
+ align-items:center;
+ gap:9px;
+ text-decoration:none;
+ font-weight:800;
+ font-size:23px;
+ flex-shrink:0;
+}
+
+.logo small {
+ display:block;
+ font-size:10px;
+ color:var(--zed-green);
+ letter-spacing:1px;
+}
+
+.mark {
+ background:var(--zed-green);
+ border-radius:12px;
+ padding:5px;
+ display:flex;
+ align-items:center;
+}
+
+.top nav {
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+}
+
+.top nav a {
+ color:#24412d;
+ text-decoration:none;
+ font-size:13px;
+ font-weight:700;
+}
+
+.top nav a:hover {color:var(--zed-green)}
+
+.top nav .navbtn {
+ background:var(--zed-orange);
+ color:white;
+ padding:11px 15px;
+ border-radius:9px;
+}
+
+.wrap {
+ width:min(1180px,94%);
+ margin:22px auto;
+ min-height:75vh;
+}
+
+.flash {
+ padding:13px 16px;
+ border-radius:10px;
+ margin-bottom:15px;
+ background:#e5f5e9;
+ color:#14532d;
+}
+
+.flash.warning {
+ background:#fff2df;
+ color:#854b00;
+}
+
+.flash.error {
+ background:#ffebeb;
+ color:#a52222;
+}
+
+/* Mobile app navigation */
+
+.mobile-nav {
+ display:none;
+}
+
+footer {
+ text-align:center;
+ padding:25px 15px;
+ color:#718076;
+ font-size:12px;
+}
+
+@media(max-width:760px) {
+
+ body {
+  padding-bottom:85px;
+ }
+
+ .top {
+  padding:10px 14px;
+  min-height:65px;
+  gap:8px;
+ }
+
+ .logo {font-size:21px}
+
+ .mark {
+  border-radius:10px;
+  padding:4px;
+ }
+
+ .mark svg {
+  width:37px;
+  height:37px;
+ }
+
+ .top nav.market-nav {
+  display:none;
+ }
+
+ .top > nav {
+  display:none;
+ }
+
+ .wrap {
+  width:100%;
+  margin:0;
+  padding:15px 12px;
+  min-height:80vh;
+ }
+
+ .mobile-nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:999;
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  background:#fff;
+  border-top:1px solid #e2e9e3;
+  padding:9px 3px calc(9px + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 18px rgba(0,0,0,.07);
+ }
+
+ .mobile-nav a {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  text-decoration:none;
+  color:#78847b;
+  font-size:10px;
+  font-weight:700;
+  min-width:0;
+ }
+
+ .mobile-nav a .nav-icon {
+  font-size:21px;
+  line-height:1.2;
+ }
+
+ .mobile-nav a.active {
+  color:var(--zed-green);
+ }
+
+ footer {
+  padding:15px 10px;
+  font-size:11px;
+ }
+}
 </style>
 </head>
+
 <body>
+
 <header class="top">
+
 <a class="logo" href="{{ url_for('home') }}">
 <span class="mark">
-<svg viewBox="0 0 64 64" width="42" height="42" xmlns="http://www.w3.org/2000/svg">
-<path d="M5 12h8l7 29h29l8-21H17" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<svg viewBox="0 0 64 64" width="42" height="42"
+ xmlns="http://www.w3.org/2000/svg">
+<path d="M5 12h8l7 29h29l8-21H17"
+ fill="none" stroke="white" stroke-width="4"
+ stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="25" cy="49" r="4" fill="white"/>
 <circle cx="47" cy="49" r="4" fill="white"/>
-<text x="31" y="31" font-size="18" font-weight="bold" fill="white" text-anchor="middle">Z</text>
+<text x="31" y="31" font-size="18"
+ font-weight="bold" fill="white"
+ text-anchor="middle">Z</text>
 </svg>
 </span>
-<span><b><span style="color:#168a42">Zed</span><span style="color:#f47721">Stacks</span></b><small>Buy • Sell • Grow</small></span>
+
+<span>
+<b>
+<span style="color:#168a42">Zed</span><span style="color:#f47721">Stacks</span>
+</b>
+<small>Buy • Sell • Grow</small>
+</span>
 </a>
 
 <nav class="market-nav">
@@ -33,36 +248,41 @@
 </nav>
 
 {% if current_user.is_authenticated %}
+
 <nav>
 {% if current_user.role == 'buyer' %}
-<a href="{{ url_for('marketplace') }}">Shop products</a>
+<a href="{{ url_for('marketplace') }}">Shop</a>
 <a href="{{ url_for('buyer_purchases') }}">My Purchases</a>
+
 {% elif current_user.role == 'advertiser' %}
 <a href="{{ url_for('business_ad_manage') }}">My advertisement</a>
+
 {% else %}
-<a href="{{ url_for('dashboard') }}">Seller Dashboard</a>
+<a href="{{ url_for('dashboard') }}">Dashboard</a>
 <a href="{{ url_for('sales_page') }}">Sales</a>
-<a href="{{ url_for('expenses_page') }}">Expenses</a>
 <a href="{{ url_for('inventory_page') }}">Inventory</a>
 <a href="{{ url_for('reports') }}">Reports</a>
 <a href="{{ url_for('plans') }}">Plans</a>
-<a href="{{ url_for('seller_profile') }}">Seller contact details</a>
-<a href="{{ url_for('business_ad_manage') }}">Advertise business</a>
+<a href="{{ url_for('seller_profile') }}">Profile</a>
 {% endif %}
+
 <a href="{{ url_for('logout') }}">Sign out</a>
 </nav>
+
 {% else %}
+
 <nav>
-<a href="{{ url_for('marketplace') }}">Marketplace</a>
-<a href="{{ url_for('business_directory') }}">Business Directory</a>
 <a href="{{ url_for('plans') }}">Pricing</a>
 <a href="{{ url_for('login') }}">Sign in</a>
 <a class="navbtn" href="{{ url_for('register') }}">Create account</a>
 </nav>
+
 {% endif %}
+
 </header>
 
 <main class="wrap">
+
 {% with messages=get_flashed_messages(with_categories=true) %}
 {% if messages %}
 {% for category,message in messages %}
@@ -70,9 +290,90 @@
 {% endfor %}
 {% endif %}
 {% endwith %}
+
 {% block content %}{% endblock %}
+
 </main>
 
-<footer>© {{ current_year }} ZedStacks · Built for growing businesses in Zambia</footer>
+<footer>
+© {{ current_year }} ZedStacks · Buy • Sell • Grow
+</footer>
+
+<!-- Mobile app navigation -->
+
+<nav class="mobile-nav">
+
+<a href="{{ url_for('home') }}"
+ class="{% if request.endpoint == 'home' %}active{% endif %}">
+<span class="nav-icon">⌂</span>
+Home
+</a>
+
+<a href="{{ url_for('marketplace') }}"
+ class="{% if request.endpoint == 'marketplace' %}active{% endif %}">
+<span class="nav-icon">▣</span>
+Market
+</a>
+
+{% if current_user.is_authenticated %}
+
+{% if current_user.role == 'buyer' %}
+
+<a href="{{ url_for('buyer_purchases') }}"
+ class="{% if request.endpoint == 'buyer_purchases' %}active{% endif %}">
+<span class="nav-icon">▤</span>
+Orders
+</a>
+
+<a href="{{ url_for('logout') }}">
+<span class="nav-icon">↪</span>
+Sign out
+</a>
+
+{% elif current_user.role == 'advertiser' %}
+
+<a href="{{ url_for('business_ad_manage') }}">
+<span class="nav-icon">▤</span>
+Advertise
+</a>
+
+<a href="{{ url_for('logout') }}">
+<span class="nav-icon">↪</span>
+Sign out
+</a>
+
+{% else %}
+
+<a href="{{ url_for('dashboard') }}"
+ class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+<span class="nav-icon">▦</span>
+Manage
+</a>
+
+<a href="{{ url_for('seller_profile') }}"
+ class="{% if request.endpoint == 'seller_profile' %}active{% endif %}">
+<span class="nav-icon">●</span>
+Profile
+</a>
+
+{% endif %}
+
+{% else %}
+
+<a href="{{ url_for('login') }}">
+<span class="nav-icon">●</span>
+Sign in
+</a>
+
+<a href="{{ url_for('register') }}">
+<span class="nav-icon">＋</span>
+Join
+</a>
+
+{% endif %}
+
+</nav>
+
 </body>
 </html>
+  
